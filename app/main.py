@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from typing import Literal
 from fastapi import Depends
 from sqlalchemy.orm import Session
+from datetime import datetime
 
 from app.database import get_db
 from app.models import Task
@@ -13,12 +14,14 @@ class TaskCreate(BaseModel):
     description: str | None= Field(default=None,max_length = 500)
     status: Literal["pending", "in_progress", "completed"] = "pending"
     priority: Literal["low", "medium", "high"] = "medium"
+    due_date: datetime | None = None
 
 class TaskUpdate(BaseModel):
     title: str = Field(min_length=3, max_length=100)
     description: str | None= Field(default=None,max_length = 500)
     status: Literal["pending", "in_progress", "completed"] = "pending"
     priority: Literal["low", "medium", "high"] = "medium"
+    due_date: datetime | None = None
 
 
 
@@ -27,6 +30,7 @@ class TaskPatch(BaseModel):
     description: str | None= Field(default=None,max_length = 500)
     status: Literal["pending", "in_progress", "completed"] | None=None
     priority: Literal["low", "medium", "high"] | None=None
+    due_date: datetime | None = None
 
 class TaskResponse(BaseModel):
     id: int
@@ -34,6 +38,7 @@ class TaskResponse(BaseModel):
     description: str | None
     status: Literal["pending", "in_progress", "completed"]
     priority: Literal["low", "medium", "high"]
+    due_date: datetime | None = None
 
 
 app = FastAPI(
