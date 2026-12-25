@@ -6,7 +6,9 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 
 from app.database import get_db
-from app.models import Task
+from app.models import Task, User
+from app.schemas import UserCreate, UserResponse
+from app.security import hash_password
 
 
 class TaskCreate(BaseModel):
@@ -191,3 +193,35 @@ def delete_task(task_id:int,db: Session=Depends(get_db)):
     db.commit() 
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)         
+
+@app.post(
+    "/auth/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
+
+    existing_user = db.query(User).filter(
+        (User.username == user_data.username) |
+        (User.email == user_data.email)
+    ).first()
+
+    if existing_user:
+        raise HTTPException(
+            status_code=400,
+            detail="Username or email already registered"
+        )
+
+    hashed_password = hash_password(user_data.password)
+
+    new_user = User(
+        username=user_data.username,
+        email=user_data.email,
+        password_hash=hashed_password
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return new_user
