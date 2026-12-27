@@ -20,3 +20,4 @@ __pycache__/
 app/test_db.py
 app/test_relationships.py
 app/test_security.py
+app/test_jwt.py
