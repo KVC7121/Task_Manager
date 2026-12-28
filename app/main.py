@@ -13,7 +13,7 @@ from app.schemas import UserLogin
 from app.security import verify_password, create_access_token,decode_access_token
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.models import User
-
+from fastapi import Query
 
 bearer_scheme = HTTPBearer()
 
@@ -124,16 +124,57 @@ tasks = [
     }
 ]
 
+sort_columns = {
+    "id": Task.id,
+    "title": Task.title,
+    "priority": Task.priority,
+    "status": Task.status,
+    "due_date": Task.due_date
+}
+
 @app.get("/tasks", response_model=list[TaskResponse])
 def get_tasks(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    status: str| None=None,
+    priority: str | None = None,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
+    sort_by: str =Query(default = "id"),
+    order: str = Query(default = "asc") 
 ):
     tasks = db.query(Task).filter(
-        Task.user_id == current_user.id
-    ).all()
+        Task.user_id == current_user.id,
+    )
 
-    return tasks
+    if status is not None:
+        tasks=tasks.filter(Task.status==status)
+
+    if priority is not None:
+        tasks=tasks.filter(Task.priority==priority)
+
+    if sort_by not in sort_columns:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid sort_by value"
+        )
+
+    if order.lower() not in ["asc", "desc"]:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid order value"
+        )
+
+    if order.lower() == "desc":
+        tasks = tasks.order_by(sort_columns[sort_by].desc())
+    else:
+        tasks = tasks.order_by(sort_columns[sort_by].asc())
+
+    tasks=tasks.offset(skip)
+    tasks=tasks.limit(limit)
+
+    return tasks.all()
+    # return tasks.offset(skip).limit(limit).all()
 
 @app.get("/tasks/search",response_model=list[TaskResponse])
 def search_tasks(keyword: str):
