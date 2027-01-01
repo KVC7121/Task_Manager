@@ -20,9 +20,3 @@ htmlcov/
 
 # Temporary files
 project_structure.txt
-
-# Temporary manual test scripts
-app/test_db.py
-app/test_relationships.py
-app/test_security.py
-app/test_jwt.py

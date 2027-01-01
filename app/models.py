@@ -25,7 +25,7 @@ class Task(Base):
     status = Column(String(20), nullable=False,default="pending",index=True)
     priority = Column(String(10), nullable=False, default="medium")
     due_date = Column(DateTime, nullable=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     user = relationship("User", back_populates="tasks")
 
